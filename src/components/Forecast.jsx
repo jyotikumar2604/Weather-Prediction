@@ -1,29 +1,54 @@
 import { getWeatherInfo, getDayName } from '../utils/weather';
 
-export default function Forecast({ weather }) {
+const card = {
+  background: 'rgba(255,255,255,0.05)',
+  backdropFilter: 'blur(20px)',
+  border: '1px solid rgba(255,255,255,0.1)',
+  borderRadius: '20px',
+  padding: '24px',
+};
+
+export default function Forecast({ weather, unitSymbol }) {
   const daily = weather.daily;
 
   return (
-    <section className="rounded-xl border-4 border-black bg-white p-4 shadow-[8px_8px_0_#111111]">
-      <h3 className="mb-3 text-lg font-extrabold text-black">7-Day Forecast</h3>
-      <div className="space-y-2">
+    <section style={card}>
+      <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'rgba(255,255,255,0.9)', margin: '0 0 16px', letterSpacing: '0.02em' }}>
+        7-Day Forecast
+      </h3>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {daily.time.map((date, index) => {
           const info = getWeatherInfo(daily.weather_code[index]);
           const maxTemp = Math.round(daily.temperature_2m_max[index]);
           const minTemp = Math.round(daily.temperature_2m_min[index]);
           const dayName = getDayName(date);
+          const rain = daily.precipitation_sum[index];
+          const wind = Math.round(daily.wind_speed_10m_max[index]);
 
           return (
             <div
               key={date}
-              className="flex items-center justify-between gap-2 rounded-lg border-4 border-black bg-[#fff7cc] px-3 py-2"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: '12px',
+                padding: '11px 14px',
+              }}
             >
-              <p className="w-18 text-sm font-bold text-black sm:w-20">{dayName}</p>
-              <p className="w-8 text-center text-xl">{info.icon}</p>
-              <p className="hidden flex-1 text-sm text-black/80 sm:block">{info.description}</p>
-              <p className="whitespace-nowrap text-sm font-bold text-black">
-                {minTemp}° / {maxTemp}°
-              </p>
+              <p style={{ width: '72px', fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.8)', margin: 0 }}>{dayName}</p>
+              <span style={{ fontSize: '20px', width: '28px', textAlign: 'center' }}>{info.icon}</span>
+              <p style={{ flex: 1, fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>{info.description}</p>
+              <div style={{ textAlign: 'right' }}>
+                <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#fff' }}>
+                  {minTemp}{unitSymbol} / {maxTemp}{unitSymbol}
+                </p>
+                <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                  {rain}mm · {wind}km/h
+                </p>
+              </div>
             </div>
           );
         })}
